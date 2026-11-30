@@ -19,4 +19,5 @@ One folder per skill.
 - **[vitrina-campaigns](./vitrina-campaigns/SKILL.md)** — WhatsApp templates and Meta approval, audiences and consent, campaigns (test-send, schedule, send, stats), follow-ups and recontacto, the approval queue — nothing sent without a go.
 - **[clinic-agenda](./clinic-agenda/SKILL.md)** — Professionals and hours, free slots and occupancy, bookings through the vendor engine, waitlist, no-shows, reminders, Dentalink/Medilink sync (healthcare workspaces).
 - **[vitrina-finanzas](./vitrina-finanzas/SKILL.md)** — Review the plan de cuentas, classify what is left unclassified, create rules for repeating suppliers, tidy duplicate or unused accounts: proposals with a reason, a preview, and nothing written without your go.
+- **[vitrina-landings](./vitrina-landings/SKILL.md)** — Build a landing (VSL) from one request by following the playbook Vitrina serves: sections, copy, media, brand, tracking, preview link, publish only on your yes.
 - **[vitrina-api-integrator](./vitrina-api-integrator/SKILL.md)** — For developers: find and call any published operation, keys and scopes, webhooks with signatures, idempotency, rate limits, pagination, the SDK.

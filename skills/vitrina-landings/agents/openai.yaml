@@ -1,0 +1,3 @@
+interface:
+  display_name: "Vitrina landings"
+  short_description: "Build a VSL landing in a Vitrina workspace from one request, following the playbook Vitrina serves"
