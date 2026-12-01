@@ -14,10 +14,12 @@ Most owners should never need to edit the plan. The job is usually: classify wha
 
 Every call goes through `call_operation {operation_id, ...params}`. Amounts are whole CLP.
 
+Without an MCP connection (an API key over REST), [`references/rest.md`](references/rest.md) gives every operation this skill names as a REST call.
+
 ## Step 0: Connection and permissions
 - `call_operation {operation_id:"finanzas_accounts_list"}`. A 402 `ENTITLEMENT_NOT_ACTIVE` means the workspace has no Finanzas: say so and stop. A 403 means the member's role has no Finanzas access: stop.
-- Writing needs the connection's **«Finanzas»** pack (off by default). The first write that answers 403 means it is off. Tell the user: «Activa el permiso Finanzas en Vitrina › Configuración › Avanzado › Conectar tu IA (MCP) › Permisos, y vuelve a pedírmelo.» Rules and accounts also need an admin role: a Contador seat is read-only, so give them the proposals as a list to forward.
-- Patient names arrive redacted («Paciente A. P.»). Never ask for or infer full names.
+- Writing needs the connection's **«Finanzas»** pack (off by default). The first write that answers 403 means it is off. Tell the user: «Activa el permiso Finanzas en Vitrina › Mi cuenta › Tus conexiones › Conectar tu IA (MCP) › Apps conectadas › «Editar permisos», y vuelve a pedírmelo.» Rules and accounts also need an admin role: a Contador seat is read-only, so give them the proposals as a list to forward.
+- Patient names arrive redacted («Paciente» and initials). Never ask for or infer full names.
 
 Done when: you know you can read, and whether you can write.
 

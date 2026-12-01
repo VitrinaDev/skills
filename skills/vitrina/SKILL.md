@@ -1,12 +1,12 @@
 ---
 name: vitrina
-description: Which Vitrina skill fits your question, and whether your connection can answer it.
+description: "Which Vitrina skill fits your question, and whether your connection can answer it."
 disable-model-invocation: true
 ---
 
 # Vitrina — which skill, and are you connected?
 
-Thirteen skills, one per question:
+Thirteen skills, one per question. Vitrina's MCP connection serves every one of them with the connector, and they update with it; a connection is offered only the ones whose tools it can use (`vitrina_skills_list` names them). The same skills install from the public `VitrinaDev/skills` repository.
 
 | You want to… | Run |
 |---|---|
@@ -42,7 +42,7 @@ Which pack each skill writes with (reads need none; the operation ids are in eac
 | `vitrina-finanzas` | «Finanzas» (rules and accounts also need an admin role in Vitrina; the Contador seat is read-only) |
 | `vitrina-flujos` | «Flujos» (create flows and edit their drafts; a person turns them on in Vitrina) |
 
-**To add a pack to an existing connection (no reconnect):** Vitrina → **Configuración → Conectar tu IA (MCP) → Apps conectadas → «Editar permisos»**. Only the member who connected the app can add permissions, and a pack only carries what that member's role holds. An agent that cannot do this for the user tells them these exact clicks; it takes a minute.
+**To add a pack to an existing connection (no reconnect):** Vitrina → **Mi cuenta → Tus conexiones → Conectar tu IA (MCP) → Apps conectadas → «Editar permisos»**. Only the member who connected the app can add permissions, and a pack only carries what that member's role holds. An agent that cannot do this for the user tells them these exact clicks; it takes a minute.
 
 Reading ads needs `ads:read`, which only admin roles hold. Details, the write packs and the `sk_` scopes: `improve-vitrina-agent`'s connect reference.
 

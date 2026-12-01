@@ -1,4 +1,4 @@
-# Agent Evals surface (ADR 0098)
+# Agent Evals surface
 
 `sk_` key tools. Running anything spends model budget, so a connector sees only `ai_agents_scenarios_list`, `ai_agents_scenario_runs_list`, `ai_agents_scenario_run_get`, `ai_agents_scenario_suites_list` and `ai_agents_publish_gate_get`; the scenario routes are `interna` and the runs are model spend, so `call_operation` cannot reach the rest. A connector's change requests are file-and-read only (`ai_agent_change_requests_create`, `ai_agents_change_requests_list`).
 
@@ -12,7 +12,7 @@
 | `ai_agents_scenario_delete`, `ai_agents_scenarios_import` (≤200 bodies) | write | |
 | `ai_agents_scenarios_run` | simulate | `id`, `scenario_ids?` (absent = every ACTIVE scenario), `agent_version` draft|live, `repeats?` → `batch_id`, returns immediately |
 | `ai_agents_scenario_runs_list` | read | `id`, `scenario_id?`, `batch_id?`, `status?`, `limit?` — status, score, hard-fail/check counts, timings, `draft_fingerprint` |
-| `ai_agents_scenario_run_get` | read | `id` (agent), `run_id`, `detail?: summary|full` (default summary since app v12.5: one entry per turn with text + tool names/args, checks with evidence, hard fails, score, `final_state_keys`; `full` adds reasoning, customer trace and the sandbox final state — 80–230k chars) |
+| `ai_agents_scenario_run_get` | read | `id` (agent), `run_id`, `detail?: summary|full` (default summary: one entry per turn with text + tool names/args, checks with evidence, hard fails, score, `final_state_keys`; `full` adds reasoning, customer trace and the sandbox final state — 80–230k chars) |
 | `ai_agents_scenario_runs_cancel` | simulate | `id`, `batch_id?` or `scenario_ids?` |
 | `ai_agents_scenario_repair` | write | `id`, `scenario_id`, `run_id`, `note?` — the scenario builder rewrites the scenario from the run |
 | `ai_agents_scenario_suites_list` | read | `id`, `kind?`, `enabled?`, `limit?` |

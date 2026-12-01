@@ -7,6 +7,8 @@ description: "Analyze a Vitrina workspace's funnel over MCP/REST: where conversa
 
 Vitrina records every step as its own object: a **conversation** (with `channel`, `source`, and `ad_origin` when a click-to-WhatsApp ad opened it), a **lead** on a sales pipeline (`source`, `stage`, `status` open|won|lost|unqualified, value), **appointments** (booked, attended), and for clinics the **ads funnel** (contacted → booked → attended → quote → accepted → paid). The platform aggregates each layer; the join between layers is what you compute. Read [`references/funnel-surface.md`](references/funnel-surface.md) before the first call for the tools, their windows and their blind spots. Needs `analytics:read, conversations:read, leads:read, pipelines:read, contacts:read, appointments:read` (+ `ads:read` for ad attribution).
 
+Without an MCP connection (an API key over REST), [`references/rest.md`](references/rest.md) gives every operation this skill names as a REST call.
+
 ## Step 1 — Frame
 
 Decide the window (insights take `window` 7d|30d|90d|calendar_month|custom with from/to) and the outcome the business counts as success (won lead, booked visit, attended, paid). Name the pipelines in play (`pipelines_list {include:"counts"}` → `stages_list {pipeline_id}`): a workspace often has a sales board and a support board, and the funnel is only the sales one.
@@ -39,6 +41,6 @@ Done when: each leak has a size, an owner and three example conversations.
 
 ## Step 6 — Report
 
-`analysis/FUNNEL-<window>.md`: the funnel table (step, count, conversion, vs previous period), by source and by channel, the leaks with evidence, and recommendations split into agent / ads / pipeline / team. State the platform's blind spots in one line when they matter: no cost per lead, no time-in-stage, ads only via `ad_origin`, `insights_leads.open` is a snapshot not a window.
+The report (as a file `FUNNEL-<window>.md` when you can write files, otherwise in your answer): the funnel table (step, count, conversion, vs previous period), by source and by channel, the leaks with evidence, and recommendations split into agent / ads / pipeline / team. State the platform's blind spots in one line when they matter: no cost per lead, no time-in-stage, ads only via `ad_origin`, `insights_leads.open` is a snapshot not a window.
 
 Done when: every recommendation names the layer and the next skill or screen that applies it.

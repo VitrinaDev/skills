@@ -1,6 +1,6 @@
 # Campaigns, templates, follow-ups — surface
 
-Connector: every write below is `call_operation {operation_id, params, body}` (`params` = path and query, flat; `body` = JSON). Packs: «Campañas y plantillas» (`campaigns:write`), «Seguimientos» (`followups:write`), «Mensajes a clientes» (`messages:send`). Reads come with the connection. `Unknown operation` = pack missing (add it: Vitrina → Configuración → Conectar tu IA (MCP) → Apps conectadas → «Editar permisos»). Run `describe_operation` before the first call of an id. An `sk_` key sees the same operations plus hand-written tools with the older names noted in parentheses.
+Connector: every write below is `call_operation {operation_id, params, body}` (`params` = path and query, flat; `body` = JSON). Packs: «Campañas y plantillas» (`campaigns:write`), «Seguimientos» (`followups:write`), «Mensajes a clientes» (`messages:send`). Reads come with the connection. `Unknown operation` = pack missing (add it: Vitrina → Mi cuenta → Tus conexiones → Conectar tu IA (MCP) → Apps conectadas → «Editar permisos»). Run `describe_operation` before the first call of an id. An `sk_` key sees the same operations plus hand-written tools with the older names noted in parentheses.
 
 ## WhatsApp templates (campaigns:read/write)
 - `whatsapp_templates_list {messaging_account_id?, status PENDING|APPROVED|REJECTED|IN_APPEAL|PAUSED|DISABLED}` — no limit, includes `param_spec` (large); `whatsapp_template_get`.
