@@ -19,7 +19,6 @@ Each revision pass (freshness, pending-question, price gate) appends another rea
 
 Fastest path for one conversation: `conversations_export {id, format:"json"}` — accepts the display id, returns contact, ticket, attributes and every message row (10k chars for a short thread). `tickets_messages_thread` is keyed by **ticket** (`T-n`); a `C-n` there fails with `invalid input syntax for type uuid`.
 
-
 - Connector: `call_operation conversation_messages_list {params:{id, order:"asc", limit≤200, cursor?}}` (tool fields intact), `conversation_export_list {params:{id, format:"json"}}`, `conversation_ai_status_list {params:{id}}`; named `conversations_list`, `conversations_linked_records`. `conversation_agent_turn_list {params:{id}}` (below) is published too; only the agent-runs route needs an `sk_` key. On a clinic (healthcare) workspace patient names in it come back pseudonymised (real names only if the clinic allowed them for connected apps), like every other connector read.
 - MCP (`sk_` key) `tickets_messages_thread {ticket_id, limit≤2000}` (keeps `type`, `tool_calls`, `tool_call_id`), `conversations_export {id, format: json}` (use JSON — markdown labels reasoning rows as "assistant"), `conversations_list {status?, channel?, search?, limit≤100}`, `conversations_linked_records {id}`.
 - REST `GET /conversations/:id/messages?limit≤200&order=asc` (tool fields intact, plus `author`), `GET /conversations/:id/export?format=json`.
@@ -34,44 +33,5 @@ Fastest path for one conversation: `conversations_export {id, format:"json"}` �
 2. Compare the reply with the tool results — an amount, hour or name absent from every result and from the KB is a hallucination (the price gate should have blocked a bare amount; if it passed, the amount was "grounded" somewhere — find where).
 3. Count steps: ≥ 8 tool calls in one turn = step cap; the last pass is a no-tools synthesis.
 4. Check the prompt the turn saw (`agent-turn`): is the rule you expect actually in the prompt/skill content, or only in a KB doc the agent did not search?
-5. Check `latency_metric` (kind `agent_turn`, revision flags; `analytics_latency` over MCP) for the turn's latency and whether a timeout explains a degraded reply. A tenant-facing report says "a platform timeout", never which model or provider, and never a cost figure (none is exposed). Vitrina staff can also read `model_usage` by SQL (recipe below) to see whether a provider swap or timeout explains it — internal only.
+5. Check `latency_metric` (kind `agent_turn`, revision flags; `analytics_latency` over MCP) for the turn's latency and whether a timeout explains a degraded reply. A tenant-facing report says "a platform timeout", never which model or provider, and never a cost figure (none is exposed).
 6. Mejoras: `conversation_review` (`outcome resolved_by_ai|resolved_by_human|unresolved|abandoned|noise`, `handoff`, `summary`) and `agent_finding` already classify recent conversations — read them before re-deriving.
-
-## SQL recipes (direct database access, read-only)
-
-Thread with tool calls:
-```sql
-select created_at, sender_type, sender_role, type,
-       left(content, 300) as content,
-       tool_calls->0->'function'->>'name' as tool, tool_call_id
-from message
-where conversation_id = (select id from conversation where display_id = 'C-1234' and tenant_id = '<tenant>')
-order by created_at;
-```
-Recent failing tool results across the tenant (last 2 days):
-```sql
-select m.created_at, c.display_id, left(m.content, 160)
-from message m join conversation c on c.id = m.conversation_id
-where m.tenant_id = '<tenant>' and m.type = 'tool' and m.created_at > now() - interval '2 days'
-  and (m.content ilike '%"ok":false%' or m.content ilike '%error%')
-order by m.created_at desc limit 50;
-```
-Which skills got loaded (and which never do):
-```sql
-select tool_calls->0->'function'->>'arguments' as args, count(*)
-from message where tenant_id = '<tenant>' and type = 'tool_calls'
-  and tool_calls->0->'function'->>'name' = 'load_skill' and created_at > now() - interval '14 days'
-group by 1 order by 2 desc;
-```
-KB retrieval log (what the agent searched and how many chunks came back):
-```sql
-select created_at, query_text, top_k, array_length(chunk_ids,1) as hits, latency_ms, conversation_id
-from kb_retrieval_log where tenant_id = '<tenant>' order by created_at desc limit 50;
-```
-
-Turn cost/latency (Vitrina staff only — model, provider and cost are internal and never go into a tenant-facing report):
-```sql
-select created_at, model, input_tokens, output_tokens, cost_usd, latency_ms, metadata->>'steps' steps, metadata->>'provider' provider
-from model_usage where conversation_id = '<uuid>' order by created_at;
-```
-The recipes were run against prod on 2026-10-08.

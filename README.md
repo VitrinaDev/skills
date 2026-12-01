@@ -8,6 +8,8 @@ Small, composable, editable. Fork them, adapt them to your workspace.
 
 Two steps: install the skills, then connect Vitrina (next section).
 
+**Already connected to Vitrina over MCP?** The connection itself serves `vitrina-flujos`, `improve-vitrina-agent` and `analyze-business`, the same text as in this repository, to any client: your agent reads them with the `vitrina_skill_get` tool, clients that show MCP prompts as commands list them by name, and clients that implement the MCP skills extension show them as the connector's skills. Install the plugin below to get all of them, the others included, as local skills.
+
 <details open>
 <summary><strong>Claude chat (claude.ai, Claude Desktop)</strong></summary>
 
@@ -108,6 +110,7 @@ Run `/vitrina` when unsure which one fits. The others are **model-invoked**: the
 - **[clinic-agenda](./skills/clinic-agenda/SKILL.md)** — "¿Hay horas de TTM la próxima semana?", "ocupación por profesional", "lista de espera". The agenda from the vendor's side: hours, free slots, occupancy, bookings through the engine, waitlist, no-shows, sync health. Clinics only; counts and initials, not names.
 - **[vitrina-finanzas](./skills/vitrina-finanzas/SKILL.md)** — "¿Qué me falta por clasificar en octubre?", "crea una regla para este proveedor", "ordena mi plan de cuentas". Reads Finanzas (classified share, what is left without an account, duplicate and unused accounts, rules), proposes each classification with a reason, previews every rule before applying it, and writes only what you approved.
 - **[vitrina-api-integrator](./skills/vitrina-api-integrator/SKILL.md)** — "Quiero crear contactos desde mi CRM y recibir un webhook cuando se agende". Discover and call any published operation, mint the narrowest key, verify webhook signatures, idempotency, rate limits, pagination, the SDK.
+- **[vitrina-flujos](./skills/vitrina-flujos/SKILL.md)** — "Avísale al profesional cuando un paciente cancela o cambia su cita", "haz un flujo que…", "¿por qué no le llegó el recordatorio?". Builds the workflow with your own agent: reads the catalog and the workspace, plans in plain words, saves the draft, validates and simulates it (nothing is sent, no Vitrina AI is spent), says what is still missing, and leaves turning it on to you in Vitrina. Also explains a run and fixes the flow.
 
 ## Contributing
 

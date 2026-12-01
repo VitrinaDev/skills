@@ -1,6 +1,6 @@
 # The harness — what the runtime builds around the prompt
 
-One assembler for production turns, the turn inspector, export and the simulator: `src/services/agent-turn.service.ts:assembleAgentTurn` (prompt text in `src/utils/context-utils.ts:buildMarkdownPrompt`; loop in `src/services/runtime-agent.service.ts`). Voice has its own per-turn builder calling the same prompt function. `docs/AGENT-HARNESS.md` is the human doc but its section order is stale — the list below is from the code (2026-10).
+One assembler builds production turns, the turn inspector (`conversation_agent_turn_list`), the export and the simulator, so what the inspector shows is what the agent gets. Voice has its own per-turn builder calling the same prompt function. The order below is the code's (2026-10).
 
 ## System prompt, in order (blocks joined by `---`, empty ones omitted)
 
@@ -15,7 +15,7 @@ One assembler for production turns, the turn inspector, export and the simulator
 9. Behaviour-policy blocks: clinic price policy (`treatment_price: first_ask|never`, healthcare only), far-slot waitlist. Precedence: eval scenario overlay → simulator draft → price A/B arm → published `ai_agent.behavior_policies`.
 10. `## Teams you can hand off to`.
 11. `## Owed to this customer right now` (lifecycle obligations), `## Payment under verification`.
-12. `## Channel guidance` — human-cadence guide (chat), turn-delivery note, `src/agents/channels/<channel>.md`, `### Tenant overrides` from `tenant.settings.channel_overrides[channel]`, `### Channel instructions (from the dealer)` = `voice_instructions` on voice only, marketplace first-touch note, reach-capture note (IG/Messenger).
+12. `## Channel guidance` — human-cadence guide (chat), turn-delivery note, the platform's guide for that channel, `### Tenant overrides` from `tenant.settings.channel_overrides[channel]`, `### Channel instructions (from the dealer)` = `voice_instructions` on voice only, marketplace first-touch note, reach-capture note (IG/Messenger).
 13. `## Runtime context` — subsections: Brand and channel (incl. lead origin) · Ad origin (CTWA `ad_referral`) · Business identity · Connected channels · Pipelines / Sales pipelines (slugs for `open_ticket` / `create_lead`) · Keeping stages accurate · Branches · **Knowledge base documents (names of attached, ingested files)** · Appointment status catalog (HealthAtom) · Custom attributes · Workspace (reply_language = mirror the customer, fallback `settings.multilingual.default_language ?? settings.language ?? 'es'`; currency; date_format; within_business_hours; glossary) · Ticket routing · Open leads · Open support tickets · Current date and time (source of truth for "today") · Contact · Linked patient / patient alerts (clinic) · Contact attributes · Conversation attributes.
 14. `## Previous conversations` — last 3 closed conversations of the contact that have a `summary`.
 15. Experiment arm text (A/B).
@@ -48,7 +48,7 @@ Model and reasoning effort are set by Vitrina, not by the workspace (the API doe
 
 ## Tools
 
-Wired tools = `ai_agent_tool` rows (enabled) joined to `function`, filtered by integration connection (`tool-gating.service`). Harness bundles are always injected and decided by `effectiveToolNames` (`src/tools/effective-tools.ts`): system (`web_search`, `scrape_url`, `crawl_site`, `search_knowledge_base`, …), skills, follow-ups, declared source, WhatsApp flows; `update_ticket_stage` only when a ticket stage exists; `end_call` voice only. Descriptions come from `src/tools/<name>/instructions.md` (English), which win over `function.description`. Enum injection puts the tenant's stage/pipeline slugs into `open_ticket`, `update_ticket_stage`, `create_lead`. External MCP servers of the tenant (`mcp_server`) are appended.
+Wired tools = `ai_agent_tool` rows (enabled) joined to `function`, filtered by which integrations are connected. Harness bundles are always injected and decided by the platform: system (`web_search`, `scrape_url`, `crawl_site`, `search_knowledge_base`, …), skills, follow-ups, declared source, WhatsApp flows; `update_ticket_stage` only when a ticket stage exists; `end_call` voice only. Descriptions are the platform's own (English), which win over `function.description`. Enum injection puts the tenant's stage/pipeline slugs into `open_ticket`, `update_ticket_stage`, `create_lead`. External MCP servers of the tenant (`mcp_server`) are appended.
 
 ## Which agent answers
 

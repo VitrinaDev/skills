@@ -1,15 +1,15 @@
-# Reaching a tenant: connector, API key, REST, SQL
+# Reaching a workspace: connector, API key, REST
 
-Prod API: `https://api.vitrinadev.com` · MCP: `https://api.vitrinadev.com/mcp` (Streamable HTTP, stateless). Local stack: `http://localhost:8080` (same paths).
+API: `https://api.vitrinadev.com` · MCP: `https://api.vitrinadev.com/mcp` (Streamable HTTP, stateless).
 
 ## Two credentials — the connector comes first
 
 | Credential | How you get it | What `/mcp` offers |
 |---|---|---|
-| **Connector** (OAuth, the main path) | Vitrina → **Configuración → Conectar tu IA (MCP)**, or add the MCP URL in Claude / Claude Code / Cursor and sign in. The consent screen lists write packs; tick **«Agentes de IA»** to edit agents (and the other packs the work needs). | A curated read profile (agents, skills, KB, findings, change requests, scenario results, inbox, insights) plus `search_operations` / `describe_operation` / `call_operation`. Every write goes through `call_operation`, only in the packs ticked, only where the person's role already reaches. Operations marked `x-vitrina-connector-excluded` (model spend) are never listed. |
+| **Connector** (OAuth, the main path) | Vitrina → **Mi cuenta → Tus conexiones → Conectar tu IA (MCP)**, or add the MCP URL in Claude / Claude Code / Cursor and sign in. The consent screen lists write packs; tick **«Agentes de IA»** to edit agents (and the other packs the work needs). | A curated read profile (agents, skills, KB, findings, change requests, scenario results, inbox, insights) plus `search_operations` / `describe_operation` / `call_operation`. Every write goes through `call_operation`, only in the packs ticked, only where the person's role already reaches. Operations marked `x-vitrina-connector-excluded` (model spend) are never listed. |
 | Scoped `sk_` API key (secondary) | **Configuración → Claves de API** (a member whose role holds the scopes) | The full catalogue filtered by scopes (~500 tools: `ai_agents_save_draft`, `skills_update`, `kb_files_replace`, `ai_agent_simulate`, …). For scripts and automation, and for what no pack grants: simulating and running scenarios (`ai_agents:simulate`, model spend), audit reads outside the profile (`worker_failures_list`, `conversations_export`, the interna-tier `agent-runs`). |
 
-Write packs a connector can carry (the README lists what each unlocks): «Contactos», «Leads», «Casos» (+ `tickets:claim`), «Conversaciones» (+ `tags:write`), **«Agentes de IA»** (`ai_agents:write` + `kb:write` + `corrections:write`: the draft, publish, versions, skills, knowledge links, change requests, Mejoras resolve/dismiss), «Agenda» (`appointments:write`; optional `appointments:delete`, `clinic:write`, `appointment_types:write`, `schedule_config:write`, minted only if the member's role holds them), «Seguimientos» (`followups:write`), «Campañas y plantillas» (`campaigns:write`), «Centro de ayuda» (`help_centers:write`), «Configuración del inbox» (`macros`, `custom_attributes`, `slas`, `triggers`, `routing`, `pipelines`, `stages` write), «Finanzas» (`finanzas:write`; optional `finanzas_admin:write` for rules and accounts, minted only if the member's role holds it; reads need `finanzas:read` and `finanzas_reports:read`), «Catálogo», «Mensajes a clientes» (`conversations:write` + `messages:send`), plus the economics checkbox. Acts that notify a customer need «Mensajes a clientes» on top of their own pack: campaign send/schedule/resume/test-send, flow test-send, recontacto approve, cancelling an appointment. The agent reads (`ai_agents:read`, `kb:read`, `corrections:read`) come with the connection for owners and admins.
+Write packs a connector can carry (Vitrina's MCP guide, `https://docs.vitrinadev.com/docs/mcp`, lists what each unlocks): «Contactos», «Leads», «Casos» (+ `tickets:claim`), «Conversaciones» (+ `tags:write`), **«Agentes de IA»** (`ai_agents:write` + `kb:write` + `corrections:write`: the draft, publish, versions, skills, knowledge links, change requests, Mejoras resolve/dismiss), «Agenda» (`appointments:write`; optional `appointments:delete`, `clinic:write`, `appointment_types:write`, `schedule_config:write`, minted only if the member's role holds them), «Seguimientos» (`followups:write`), «Campañas y plantillas» (`campaigns:write`), «Centro de ayuda» (`help_centers:write`), «Configuración del inbox» (`macros`, `custom_attributes`, `slas`, `triggers`, `routing`, `pipelines`, `stages` write), «Finanzas» (`finanzas:write`; optional `finanzas_admin:write` for rules and accounts, minted only if the member's role holds it; reads need `finanzas:read` and `finanzas_reports:read`), «Catálogo», «Flujos» (`workflows:write`: create flows and edit their drafts; never activate them), «Mensajes a clientes» (`conversations:write` + `messages:send`), plus the economics checkbox. Acts that notify a customer need «Mensajes a clientes» on top of their own pack: campaign send/schedule/resume/test-send, flow test-send, recontacto approve, cancelling an appointment. The agent reads (`ai_agents:read`, `kb:read`, `corrections:read`) come with the connection for owners and admins.
 
 Never reachable by a connector: `ai_agents:simulate` and every operation that spends model budget (simulate, eval runs, change-request ground/scenario/scenario-refine/propose — a connector may only file and read change requests), creating or deleting agents, sensitive clinic data. Model and provider names, `cost_usd` and token counts no longer appear in any response, for any credential.
 
@@ -26,7 +26,7 @@ In Claude chat (claude.ai web and desktop) a custom connector is OAuth-only and 
 
 A write answering `403` with an insufficient-scope error means the person's role does not hold that scope; reconnecting will not help, an owner or admin must do it.
 
-**To add a pack (this one or any other) to an existing connection:** in Vitrina, **Configuración → Conectar tu IA (MCP) → Apps conectadas → «Editar permisos»**, tick the pack, save. No reconnect is needed. Only the member who connected the app can add permissions; anyone else's save widens nothing. Tell the user exactly this; it takes a minute. A pack the member's role cannot hold is refused there: an owner or admin must do it.
+**To add a pack (this one or any other) to an existing connection:** in Vitrina, **Mi cuenta → Tus conexiones → Conectar tu IA (MCP) → Apps conectadas**, tick the pack, save. No reconnect is needed. Only the member who connected the app can add permissions; anyone else's save widens nothing. Tell the user exactly this; it takes a minute. A pack the member's role cannot hold is refused there: an owner or admin must do it.
 
 ## Connecting
 
@@ -45,11 +45,3 @@ curl -s -X PUT https://api.vitrinadev.com/api/v1/kb-files/<id>/content -H "Autho
   -F file=@doc.md
 ```
 REST-only routes with an `sk_` key (tier `interna`, never reachable through `call_operation`): `GET /conversations/:id/agent-runs`, `POST /ai-agents/:id/coach/run`, the scenario and suite writes and runs. `GET /conversations/:id/agent-turn` is published: a connector reaches it as `call_operation conversation_agent_turn_list {params:{id}}`.
-
-### Scripted MCP calls without a configured server
-
-`scripts/mcp-call.mjs <tool> '<json-args>'` with `VITRINA_API_KEY` (`VITRINA_MCP_URL` for a non-production host). It needs the MCP SDK installed once: `npm i -g @modelcontextprotocol/sdk` (the script finds the global install itself). `scripts/mcp-call.mjs --list` prints the tool names the key can see.
-
-## Direct database access (Vitrina staff only)
-
-The SQL recipes in `forensics.md` run against the production Postgres; everyone else reaches the same facts through the MCP/REST reads above. When applying prompt or skill text by SQL, keep the previous value in `before/` first; KB documents go through the REST replace endpoint with a short-lived `kb:write` key, revoked afterwards.

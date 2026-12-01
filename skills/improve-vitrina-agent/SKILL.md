@@ -1,6 +1,6 @@
 ---
 name: improve-vitrina-agent
-description: Diagnose and fix a Vitrina AI agent (tenant-facing WhatsApp/Instagram/email/voice bot) — read its live config (system prompt, skills, knowledge base, tools, behaviour policies), inspect the conversations where it misbehaved, decide which layer is at fault, apply the change through Vitrina's MCP connector or API (prompt changes saved to the draft and published only after the user approves the diff; skill and KB changes confirmed before writing) and verify. Use when the user reports an agent answered wrong in a conversation ("C-1234", "el bot dijo…", "la agente cotizó mal"), asks to change what an agent says/does, asks to edit a prompt, skill or KB document, asks why the AI stayed silent or handed off, or wants to connect Claude, Claude Code or Cursor to Vitrina to do any of this.
+description: "Diagnose and fix a Vitrina AI agent (tenant-facing WhatsApp/Instagram/email/voice bot) — read its live config (system prompt, skills, knowledge base, tools, behaviour policies), inspect the conversations where it misbehaved, decide which layer is at fault, apply the change through Vitrina's MCP connector or API (prompt changes saved to the draft and published only after the user approves the diff; skill and KB changes confirmed before writing) and verify. Use when the user reports an agent answered wrong in a conversation (\"C-1234\", \"el bot dijo…\", \"la agente cotizó mal\"), asks to change what an agent says/does, asks to edit a prompt, skill or KB document, asks why the AI stayed silent or handed off, or wants to connect Claude, Claude Code or Cursor to Vitrina to do any of this."
 ---
 
 # Improve a Vitrina AI agent
@@ -12,13 +12,14 @@ Reference, read on demand:
 - [`references/harness.md`](references/harness.md) — what the runtime builds around the prompt: section order, skill gate, KB retrieval, tool catalog, platform notes, revision gates. **Read before blaming the prompt.**
 - [`references/surface.md`](references/surface.md) — every edit as a connector `call_operation` id and as an `sk_` tool, and the writes that bypass the draft. **Read before Step 4.**
 - [`references/writing.md`](references/writing.md) — how the agent sounds: the writing-style settings (opening «¿» «¡», tú/usted) to change instead of prompt text, measuring against the team's own messages, and the rules every tone or example change keeps. **Read before any change to tone, greetings, examples or customer-facing wording.**
-- [`references/forensics.md`](references/forensics.md) — how a turn is persisted (reasoning, tool_calls, tool results, reply rows), the assembled prompt of a turn (`conversation_agent_turn_list`), SQL recipes.
+- [`references/rest.md`](references/rest.md) — the same operations as REST calls (method, path, permission), for an agent with a Vitrina API key and no MCP connection. Generated from the published API.
+- [`references/forensics.md`](references/forensics.md) — how a turn is persisted (reasoning, tool_calls, tool results, reply rows) and the assembled prompt of a turn (`conversation_agent_turn_list`).
 
 Mechanics that cost fresh sessions the most time:
 - A conversation thread: connector `call_operation conversation_messages_list {params:{id:"C-1234", order:"asc", limit:200}}`; `sk_` key `conversations_export {id, format:"json"}`. `tickets_messages_thread` takes a **ticket** id (`T-n`), never a conversation.
 - Read one agent with `ai_agents_get {id}`; the list tools answer with summaries and omit prompt and skill bodies (`skills_get` for a body). A tool result over the harness limit is saved to a file whose path is in the error: read that file instead of re-calling.
 - On a connector every write is `call_operation`; the exact ids are in `surface.md`. Pass `expected_version` (draft) / `expected_draft_version` (publish) from what you read so a concurrent edit is refused instead of overwritten.
-- With an `sk_` key, a whole prompt (60k+ chars) is safer through `scripts/mcp-call.mjs <tool> "$(cat args.json)"` (see `connect.md`); the one REST route the catalogue lacks (`/conversations/:id/agent-runs`) takes the same Bearer key with `curl`.
+- With an `sk_` key, the one REST route the catalogue lacks (`/conversations/:id/agent-runs`) takes the same Bearer key.
 - Model and reasoning effort are Vitrina's: never report, compare or propose changing the agent's model or provider to the user.
 
 ## Step 1 — Fix the target
@@ -29,7 +30,7 @@ Done when: you hold the agent id, the conversation ids (UUID or `C-nnnn`), and t
 
 ## Step 2 — Read the live config
 
-Pull `ai_agents_get` (prompt, `behavior_policies`, step limit, draft fields and `draft_version`), `agent_skills_list` + `skills_get` for each attached skill (name, description = trigger, content), `agent_knowledge_list` + `kb_files_get_text` for KB files the complaint could touch, the agent's tools (`ai_agent_tools_list`; connector `call_operation ai_agent_tools_list {params:{id}}`). Save every artifact you will edit **before** editing (local folder `<tenant-slug>/agent-update-<date>/before/`): publish snapshots exist for the prompt, not for skills or KB.
+Pull `ai_agents_get` (prompt, `behavior_policies`, step limit, draft fields and `draft_version`), `agent_skills_list` + `skills_get` for each attached skill (name, description = trigger, content), `agent_knowledge_list` + `kb_files_get_text` for KB files the complaint could touch, the agent's tools (`ai_agent_tools_list`; connector `call_operation ai_agent_tools_list {params:{id}}`). Keep a copy of every artifact you will edit **before** editing (in a file if your environment has files, otherwise its text in this conversation): publish snapshots exist for the prompt, not for skills or KB.
 
 Done when: you can say where in the config the behaviour was *supposed* to be governed, or that nothing governs it.
 
@@ -60,7 +61,7 @@ Read `references/surface.md` for the exact call. Rules that keep the tenant safe
 - **One rule, one truth, aligned everywhere.** Before editing, list every place the rule already lives (prompt sections, skill content, KB sections); change the layer that failed and align the others, or the agent will read two versions. Back every edited artifact up first.
 - **Platform-owned causes are filed, not prompted around.** A failing integration (`could not reach …`, HTTP 5xx), a silent turn after correct tool use, undelivered or duplicated messages, a handoff nobody received: file a change request with the evidence (conversation refs, the tool result text; connector `call_operation ai_agent_change_requests_create`, `sk_` `ai_agents_change_request_create`) and report the `SR-n` id; a missing tool or integration is `coach_escalate_to_vitrina` (`sk_` key) or a change request. On a connector, change requests are **file and read only**: the analysis steps (ground, scenario, scenario refine, propose) spend model budget and are excluded, so file the request with the evidence and let Vitrina process it. A prompt rule for how the agent *talks* about a failure is still a fair workspace fix; the failure itself is not.
 
-Done when: every change the user approved is written in Vitrina (prompt changes published only on their yes, otherwise left in the draft and said so) and saved in `<slug>/agent-update-<date>/` (after/), with a README line per change and its evidence.
+Done when: every change the user approved is written in Vitrina (prompt changes published only on their yes, otherwise left in the draft and said so) and you kept the before and after of each change with the evidence for it.
 
 ## Step 5 — Verify
 
@@ -72,4 +73,4 @@ Done when: the original failing input produces the intended behaviour (simulatio
 
 ## Step 6 — Record
 
-Write the memory/README note: what was wrong, which layer, what changed (ids, version number, published or pending in the draft), evidence conversations, and what is still open for the client (questions for the owner). Keep untouched the things the client must decide.
+Write the record (in a file if your environment has files, otherwise as your closing message): what was wrong, which layer, what changed (ids, version number, published or pending in the draft), evidence conversations, and what is still open for the client (questions for the owner). Keep untouched the things the client must decide.
