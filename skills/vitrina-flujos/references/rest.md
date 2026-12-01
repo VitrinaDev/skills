@@ -29,6 +29,7 @@ For an agent with a Vitrina API key and no MCP connection. Generated from Vitrin
 | `workflow_webhook_endpoint_calls_list` | `GET /workflows/{id}/webhook-endpoint/calls` | A workflow's webhook call log | `workflows:read` |
 | `workflow_webhook_endpoint_sample_list` | `GET /workflows/{id}/webhook-endpoint/sample` | The last sample call and its fields | `workflows:read` |
 | `workflow_webhook_endpoint_call_replay_create` | `POST /workflows/{id}/webhook-endpoint/calls/{call_id}/replay` | Replay a webhook call (destructive: only on the person’s yes) | `workflows:write` |
+| `workflows_option_get` | `GET /workflows/options/{source}` | List the options of a field | `workflows:read` |
 | `connections_list` | `GET /connections` | List saved connections | `workflows:read` |
 | `workflows_from_template_create` | `POST /workflows/from-template` | Create a workflow from a ready-made one | `workflows:write` |
 | `workflow_get` | `GET /workflows/{id}` | Get a workflow | `workflows:read` |

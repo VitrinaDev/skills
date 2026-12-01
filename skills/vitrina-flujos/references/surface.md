@@ -12,7 +12,7 @@ Permissions: `workflows:read` reads everything below; `workflows:write` creates,
 | Ready-made templates | `workflows_templates_list` | `workflows_templates` |
 | The workspace's flows (paged: `page`, `limit`) | `workflows_list` | `workflows_list` |
 | What needs a person, across flows | `workflows_attention_list` | (connector operation) |
-| The values of a field with `options_source` (people, professionals, teams, tags, channels, templates, connections, forms, agents) | `workflows_options {source, search?, values?}` (a named tool on every connection) | `workflows_options` |
+| The values of a field with `options_source` (people, professionals, teams, tags, channels, templates, connections, forms, agents) | `workflows_options {source, search?, values?}` (a named tool on every connection; over REST, `workflows_option_get`) | `workflows_options` |
 | Saved connections, with their status | `connections_list` | `workflows_connections` |
 
 ## Build

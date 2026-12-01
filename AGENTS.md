@@ -1,5 +1,7 @@
 # Working on this repo
 
+Every skill in `skills/` is also served by Vitrina's MCP server, which is where its text is maintained: the files here (and `agents/openai.yaml`, the README bullets and the plugin version) are generated from that source, so a change made only here is overwritten by the next generation. Propose a change as an issue or a PR here; it is applied at the source.
+
 Every folder under `skills/` is one skill: `SKILL.md` (frontmatter `name` + `description`, body under 500 lines) plus optional `references/` (loaded on demand, pointed at from the body with the condition for reading each), `scripts/` (deterministic work the agent runs instead of re-deriving) and `agents/openai.yaml` (Codex picker metadata; add `policy.allow_implicit_invocation: false` only for a skill that also sets `disable-model-invocation: true`). `skills/` is flat on purpose: a single path serves every harness's plugin manifest.
 
 Every skill must be listed in `.claude-plugin/plugin.json` (`skills` array) and in `README.md` under **Model-invoked** or **User-invoked**, with its name linked to its `SKILL.md`. Bump `.claude-plugin/plugin.json`'s `version` on every change to a shipped skill — installed users see an update when that number moves.

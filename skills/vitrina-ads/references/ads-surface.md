@@ -36,24 +36,24 @@ All under `/api/v1`, tag Ads, tier beta, scope `ads:read` (writes `ads:write`). 
 | `ads_conversion_sync_status_list` | Envío a Meta: state not_started|on|partial|off|blocked, datasets (WhatsApp, website pixel, Instagram), one lane per stage with Meta event, value, on/off, wiring verdict, 7-day deliveries |
 | `ads_meta_send_list`, `ads_meta_send_comparison_list` | when sending started; equal windows before/after: booking rate, spend, citas, first-time payers |
 | `ads_briefing_list {screen, from, to | window, wait=1}` | `lead` sentence, `lines[]`, `facts[]`, `source` |
-| `ads_experiments_list`, `ads_experiments_current_list`, `ads_experiments_readout_get {id}` | A/B arms (control/test, `optimization_event`), readout = cost per paying patient / per accepted quote per arm |
-| `ads_actions_list {screen: resumen|campanas|atribuidos|creativos|salud|envio, from, to}` (from/to required) → `ads_actions_preview`/`_execute`/`_dismiss`, `ads_actions_executions_list`, `_rollback` | the only sanctioned way to change something (budget, pause, send setup); `ads:write` |
+| `ads_experiments_list`, `ads_experiments_current_list`, `ads_experiment_readout_list {id}` | A/B arms (control/test, `optimization_event`), readout = cost per paying patient / per accepted quote per arm |
+| `ads_actions_list {screen: resumen|campanas|atribuidos|creativos|salud|envio, from, to}` (from/to required) → `ads_action_preview_create` / `ads_action_execute_create` / `ads_action_dismiss_create` `{key}`, `ads_actions_executions_list`, `ads_actions_execution_rollback_create {id}` | the only sanctioned way to change something (budget, pause, send setup); `ads:write` |
 | `ads_goal_*` | the monthly goal |
 | Integrations: `GET /integrations/meta-ads` (+ `/ads`, `/pages`) | the Meta connection (`integrations:read` or `ads:read`) |
 
 ## How an ad reaches a conversation
 
-- Click-to-WhatsApp: Meta's `referral` lands in `conversation.ad_referral` (ad id, headline, body); REST `GET /conversations` exposes it as `ad_origin{platform, kind, ad_external_id, ad_name, campaign_name}` and filters with `fromAd=true`. The MCP `conversations_list` has no such filter — use `call_operation conversations_list {fromAd:true, fromDate, toDate}`.
-- `conversation.source` / `lead.source` **never** say "ad" (closed vocabulary: conversation, marketplace, manual, import, ai_agent, website, form, portals). Ad origin lives only in `ad_referral` / `ad_origin`.
-- Imported history: `contact_ad_touch` matches within 24 h before / 2 min after the first message. Website and booking page: `contact.first_touch`, `appointment.attribution` (UTMs, fbclid/gclid).
+- Click-to-WhatsApp: Meta's `referral` is kept on the conversation (ad id, headline, body); REST `GET /conversations` exposes it as `ad_origin{platform, kind, ad_external_id, ad_name, campaign_name}` and filters with `fromAd=true`. The MCP `conversations_list` has no such filter — use `call_operation conversations_list {fromAd:true, fromDate, toDate}`.
+- `conversation.source` / `lead.source` **never** say "ad" (closed vocabulary: conversation, marketplace, manual, import, ai_agent, website, form, portals). Ad origin lives only in `ad_origin`.
+- Imported history: an ad touch matches a contact within 24 h before / 2 min after the first message. Website and booking page: `contact.first_touch`, `appointment.attribution` (UTMs, fbclid/gclid).
 - Ads «lead_created» = a contact's first conversation (skipped if they ever paid); it is not a CRM lead.
 - Declared source («¿Cómo nos conociste?»): contact attribute `declared_source` from the harness tool; taxonomy facebook, instagram, tiktok, google, friend_family, … ; tenant setting `declared_source.ask`.
 
 ## Envío a Meta (conversions)
 
-Facts queue in `atribu_outcome_outbox` per stage (lead_created, appointment_booked, checkout_started, deposit_paid, appointment_attended, quote_presented, closed_won, first_payment, returning_first_payment, payment_received) and go to Meta CAPI. Website lane: Lead, Schedule, InitiateCheckout, Purchase; clinic events as opaque custom events without value; **new-patient Purchase** = first payment with the accepted plan value (capped at the tenant p95); returning patients = custom event without value; instalments are not exported; WhatsApp lane uses Meta's 14 standard names (LeadSubmitted, QualifiedLead, …). No health words ever reach Meta; opted-out contacts are attributed but never exported. Changes only via `ads_actions_list {screen:"envio"}`.
+Facts queue per stage (lead_created, appointment_booked, checkout_started, deposit_paid, appointment_attended, quote_presented, closed_won, first_payment, returning_first_payment, payment_received) and go to Meta CAPI. Website lane: Lead, Schedule, InitiateCheckout, Purchase; clinic events as opaque custom events without value; **new-patient Purchase** = first payment with the accepted plan value (capped at the tenant p95); returning patients = custom event without value; instalments are not exported; WhatsApp lane uses Meta's 14 standard names (LeadSubmitted, QualifiedLead, …). No health words ever reach Meta; opted-out contacts are attributed but never exported. Changes only via `ads_actions_list {screen:"envio"}`.
 
-## Vocabulary and rules (ADR 0119, 0111)
+## Vocabulary and rules
 
 - personas = wrote; pacientes/clientes = paid. llegaron = first message from an ad; volvieron = later ad-opened conversation. Return counts payments within 12 months of an ad conversation.
 - ~50 outcomes before a ranking means anything; accepted value is sent once.

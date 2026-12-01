@@ -7,6 +7,8 @@ description: "Read and explain Vitrina Ads (Meta campaigns attributed to WhatsAp
 
 Vitrina Ads attributes Meta ads to what happened afterwards in the workspace: the conversation the click opened, the booking, the visit, the quote, the payment. Spend and clicks are read live from the attribution engine; conversations, bookings and payments are the workspace's own records. Every number you quote comes from one route, and the route tells you how it was counted — read [`references/ads-surface.md`](references/ads-surface.md) before the first call. No connection yet? `improve-vitrina-agent`'s connect reference covers the key; this skill needs `ads:read` (admin-tier) plus `analytics:read`.
 
+Without an MCP connection (an API key over REST), [`references/rest.md`](references/rest.md) gives every operation this skill names as a REST call.
+
 ## Step 1 — Frame the question and the window
 
 Turn the request into one of the five questions the product answers: *is it working* (return, outcomes vs spend), *which campaign or ad deserves budget*, *where does the funnel leak* (writing → booked → attended → paid), *are the numbers trustworthy* (tracking, Envío a Meta), *what changed* (this period vs previous, cohorts). Fix `from`/`to` (YYYY-MM-DD, inclusive; default last 30 days) and check the add-on state with `call_operation {operation_id:"ads_state_list"}` — a 402 `ENTITLEMENT_NOT_ACTIVE` means the workspace has no Ads add-on; say so and stop, unless they want the sample (`sample:1`).
@@ -38,6 +40,6 @@ Done when: each claim is tied to a rule above or a number, and uncertainty is st
 
 ## Step 4 — Answer and act
 
-Give the verdict per campaign/ad in the user's language, one line each: spend, what it produced, cost per the chosen outcome, and the action (scale, hold, pause, fix tracking). Then the measurement caveats. Actions the platform offers live in `call_operation ads_actions_list {screen, from, to}` → `ads_actions_preview` / `ads_actions_execute` (need `ads:write`, every execution has a rollback); never change budgets or pause ads by any other path. When numbers are missing because tracking, Envío a Meta or the Meta connection is broken, point at the incident's `action.path` — that is a workspace setup task, not a Vitrina bug; a route erroring or an engine outage is Vitrina's and goes through `ai_agents_change_request_create` or support with the request id.
+Give the verdict per campaign/ad in the user's language, one line each: spend, what it produced, cost per the chosen outcome, and the action (scale, hold, pause, fix tracking). Then the measurement caveats. Actions the platform offers live in `call_operation ads_actions_list {screen, from, to}` → `ads_action_preview_create` / `ads_action_execute_create` (need `ads:write`, every execution has a rollback); never change budgets or pause ads by any other path. When numbers are missing because tracking, Envío a Meta or the Meta connection is broken, point at the incident's `action.path` — that is a workspace setup task, not a Vitrina bug; a route erroring or an engine outage is Vitrina's and goes through `ai_agents_change_request_create` or support with the request id.
 
 Done when: the user can act on every line without opening the screens, and knows which numbers to distrust.

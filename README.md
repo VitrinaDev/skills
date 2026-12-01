@@ -8,7 +8,7 @@ Small, composable, editable. Fork them, adapt them to your workspace.
 
 Two steps: install the skills, then connect Vitrina (next section).
 
-**Already connected to Vitrina over MCP?** The connection itself serves `vitrina-flujos`, `improve-vitrina-agent` and `analyze-business`, the same text as in this repository, to any client: your agent reads them with the `vitrina_skill_get` tool, clients that show MCP prompts as commands list them by name, and clients that implement the MCP skills extension show them as the connector's skills. Install the plugin below to get all of them, the others included, as local skills.
+**Already connected to Vitrina over MCP?** The connection itself serves every skill in this repository, the same text, and they update with it: Claude and Claude Code list them as the connector's skills (Skills over MCP, protocol revision 2026-07-28; on by default on Pro, Max and Ultra, on Team once an owner turns it on), other clients that implement the MCP skills extension do the same, clients that show MCP prompts as commands list them by name, and any agent reads them with the `vitrina_skill_get` tool. A connection is offered only the skills whose tools it can use. Install the plugin below only for a client with none of these, or to edit the skills locally.
 
 <details open>
 <summary><strong>Claude chat (claude.ai, Claude Desktop)</strong></summary>
