@@ -1,0 +1,3 @@
+interface:
+  display_name: "Vitrina landings"
+  short_description: "Build a VSL landing from one request by following the playbook Vitrina serves; publish only on a yes"

@@ -1,0 +1,3 @@
+interface:
+  display_name: "Vitrina avisos"
+  short_description: "Act on a Vitrina agent notice: handoffs, complaints, surveys; tell the owner, never reply unasked"

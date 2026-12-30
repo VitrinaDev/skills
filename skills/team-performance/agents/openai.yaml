@@ -1,0 +1,3 @@
+interface:
+  display_name: "Team performance"
+  short_description: "Compare the people on the team with evidence, and open the records behind each flag"

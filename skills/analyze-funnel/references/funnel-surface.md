@@ -6,7 +6,7 @@
 - `lead.status` open|won|lost|unqualified; `lead.intent` buy|sell|financing|trade_in. Display ids `L-n`, conversations `C-n`.
 - Conversation `handler` bot|human|external; `awaiting_human_since` marks a pending handoff.
 
-## Insights (MCP, `analytics:read`)
+## Reportes (MCP `insights_*`, `analytics:read`)
 
 Window args: `window` required (24h|7d|30d|90d|calendar_month|calendar_year|custom), optional `month` YYYY-MM, `year`, `from`/`to` (custom: ISO instants, `to` exclusive). Response `{data, meta.window}`.
 
