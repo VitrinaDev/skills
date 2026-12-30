@@ -67,12 +67,16 @@ For an agent with a Vitrina API key and no MCP connection. Generated from Vitrin
 | `email_template_update` | `PATCH /email-templates/{id}` | Update a template | `campaigns:write` |
 | `email_template_duplicate_create` | `POST /email-templates/{id}/duplicate` | Duplicate a template | `campaigns:write` |
 | `email_template_delete` | `DELETE /email-templates/{id}` | Delete a template (destructive: only on the person’s yes) | `campaigns:write` |
+| `campaign_results_list` | `GET /campaigns/{id}/results` | The campaign’s results | `campaigns:read` |
+| `campaign_reply_automations_list` | `GET /campaigns/{id}/reply-automations` | The automations this campaign’s replies start | `campaigns:read` |
+| `campaigns_reply_automations_list` | `GET /campaigns/reply-automations` | The automations every campaign’s replies start | `campaigns:read` |
+| `workflows_from_template_create` | `POST /workflows/from-template` | Create an automation from a ready-made one | `workflows:write` |
 | `campaign_update` | `PATCH /campaigns/{id}` | Edit a campaign | `campaigns:write` |
 | `campaign_delete` | `DELETE /campaigns/{id}` | Delete a campaign (destructive: only on the person’s yes) | `campaigns:write` |
 | `audience_get` | `GET /audiences/{id}` | Fetch one audience | `campaigns:read` |
 | `audiences_stats_list` | `GET /audiences/stats` | Sizes and reach for several audiences | `campaigns:read` |
 | `audiences_overlap_list` | `GET /audiences/overlap` | Overlap of two audiences | `campaigns:read` |
-| `audiences_condition_data_list` | `GET /audiences/condition-data` | Which data-dependent conditions can match anyone | `campaigns:read` |
+| `audiences_condition_data_list` | `GET /audiences/condition-data` | Which data-dependent conditions can match anyone | `campaigns:read` or `leads:read` |
 | `audience_delete` | `DELETE /audiences/{id}` | Delete an audience (destructive: only on the person’s yes) | `campaigns:write` |
 | `conversation_messages_create` | `POST /conversations/{id}/messages` | Send a message to the customer | `conversations:write` and `messages:send` |
 | `conversation_templates_create` | `POST /conversations/{id}/templates` | Send an approved WhatsApp template | `conversations:write` and `messages:send` |
